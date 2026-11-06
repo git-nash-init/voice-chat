@@ -115,3 +115,20 @@ open the test UI blocks microphone access by design, confirmed via its own
 `mediaStateUpdated` event log -- so that remains a pending manual test for the project
 owner, consistent with TESTING_STRATEGY.md's own plan to split this into an automatable
 WAV-replay check and a live manual one. [V]
+
+## D-019, 2026-11-07: Live test found and fixed a real LLM bug; GPU variant moved to Colab (research spike, not hosting)
+The owner's live test got no voice reply at all. Root cause, found in `stage6_bot.log`:
+`InputParams.extra` merges straight into the OpenAI SDK's `create(**params)` call, which
+rejects unrecognized top-level keys -- `chat_template_kwargs` must be nested under
+`extra_body` (`extra={"extra_body": {"chat_template_kwargs": {...}}}`), not passed
+directly. Every LLM turn was failing silently, so TTS never ran -- unrelated to hardware
+or STT quality. Fixed and confirmed against `llama-server` with the real SDK before
+restarting. Separately, the owner asked to move to Google Colab for GPU; no Colab MCP
+server is connected in this session (checked), so `colab_voice_spike.ipynb` was written
+for the owner to run themselves (faster-whisper `medium` on CUDA instead of `small` on
+CPU; Qwen3.5-2B via `llama-cpp-python` with full GPU offload instead of CPU-only
+`llama-server`, worth testing since Stage 3 found GPU offload *hurt* on the laptop's
+non-tensor-core iGPU; a Cloudflare quick tunnel for public access, no signup). This is a
+one-off research spike to inform Stage 7, explicitly not a hosting decision -- Colab's
+free tier has no availability guarantee and a ~90-minute idle timeout. The notebook was
+written and syntax-validated but not executed; no Colab tool exists here to run it. [V]

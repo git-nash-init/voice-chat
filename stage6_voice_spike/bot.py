@@ -64,7 +64,12 @@ async def run_bot(transport, runner_args: RunnerArguments) -> None:
         base_url=LLAMA_SERVER_BASE_URL,
         params=BaseOpenAILLMService.InputParams(
             max_tokens=80,
-            extra={"chat_template_kwargs": {"enable_thinking": False}},
+            # Must be nested under extra_body, not passed as a top-level key --
+            # InputParams.extra is merged straight into the openai SDK's
+            # AsyncCompletions.create(**params) call, which rejects any key it
+            # doesn't recognize (confirmed by the crash this fixes: "got an
+            # unexpected keyword argument 'chat_template_kwargs'").
+            extra={"extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
         ),
     )
 

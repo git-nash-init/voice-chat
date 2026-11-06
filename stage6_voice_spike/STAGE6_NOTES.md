@@ -72,3 +72,47 @@ separately in STAGE5_NOTES.md).
 Transport-level risk (D-003) is closed: SmallWebRTC works on Windows with this stack.
 Functional/UX-level barge-in remains unverified pending a live manual test, which is
 inherently a human task, not something this stage could complete alone.
+
+## Update 2026-11-07: live test found a real bug, now fixed; moved to Colab for GPU
+
+The owner ran the live test above and got **no voice reply at all**, plus noted STT
+capture quality was poor. Checking `stage6_bot.log` found the real cause of the first
+problem: **every LLM call was crashing**, not a hardware issue --
+
+```
+OpenAILLMService exception: AsyncCompletions.create() got an unexpected keyword
+argument 'chat_template_kwargs'
+```
+
+`BaseOpenAILLMService.InputParams.extra` merges its dict straight into the OpenAI SDK's
+`create(**params)` call (`params.update(self._settings.extra)` in
+`pipecat/services/openai/base_llm.py`), which only accepts keys the SDK itself
+recognizes. `chat_template_kwargs` needs to be nested under `extra_body` instead:
+`extra={"extra_body": {"chat_template_kwargs": {"enable_thinking": False}}}`. Confirmed
+the fix directly against `llama-server` with the real `openai` SDK before touching
+`bot.py` again. **Every single turn in the live test failed silently at the LLM step**,
+so no TTS ever ran -- this fully explains "no voice reply," independent of STT quality
+or hardware.
+
+The STT quality complaint is real and separate: faster-whisper `small` on this CPU is
+known-noisy (Stages 3 and 5 already measured this). Rather than guess whether GPU
+acceleration would fix it, the owner chose to set up a GPU-backed version on Google
+Colab -- `colab_voice_spike.ipynb` in this directory. It reuses the same pipeline with
+two changes: faster-whisper `medium` (not `small`) on CUDA instead of CPU, and Qwen3.5-2B
+served via `llama-cpp-python` with full GPU offload (`n_gpu_layers=-1`) instead of
+`llama-server` CPU-only -- worth testing specifically because Stage 3 found GPU offload
+*hurt* on the laptop's Intel iGPU (no matrix cores), and a T4's real tensor cores are a
+genuinely different case. Public access is via a Cloudflare quick tunnel
+(`trycloudflare.com`, no signup needed, unlike ngrok).
+
+**This could not be run or debugged from this session** -- no Colab MCP server is
+connected here, confirmed by checking available and deferred tools. The notebook was
+written and syntax-checked (JSON structure + the embedded Python module both validated
+locally) but never executed; the owner runs it in their own Colab account and reports
+back results or errors.
+
+Also explicitly **not** a replacement for a real hosting decision: Colab's free tier has
+no availability guarantee, a ~90-minute idle timeout, and ToS that doesn't permit
+persistent backend hosting. This is a one-off research spike to answer "would GPU
+actually fix the quality/latency problems," feeding into the Stage 7 go/no-go, not an
+infrastructure choice.
