@@ -3,7 +3,9 @@
 // cacheable under Next 16's Cache Components model -- resolves the
 // "blocking route" dev advisory.
 
+import Link from "next/link";
 import { AssetPlaceholder } from "@/components/AssetPlaceholder";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CHARACTER_TEASERS } from "@/lib/characters";
 
@@ -56,14 +58,14 @@ export default async function Home() {
                 interrupt like a real person.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
+                <Link
+                  href="/call"
                   className="rounded-full bg-accent px-7 py-3 font-medium text-paper transition hover:bg-accent-strong"
                 >
                   Start a conversation
-                </button>
+                </Link>
                 <span className="text-sm text-ink/50">
-                  Free to try &middot; no card required
+                  Free to try &middot; no login required yet
                 </span>
               </div>
               <p className="mt-10 max-w-md text-xs text-ink/40">
@@ -83,7 +85,7 @@ export default async function Home() {
         </section>
 
         {/* Features */}
-        <section className="mx-auto max-w-6xl px-6 py-20">
+        <section id="how-it-works" className="mx-auto max-w-6xl px-6 py-20 scroll-mt-20">
           <h2 className="font-display text-3xl text-ink md:text-4xl">
             Built to be talked to, not typed at
           </h2>
@@ -175,16 +177,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-ember-900/10 bg-paper-deep">
-        <div className="mx-auto max-w-6xl px-6 py-10 text-xs text-ink/50">
-          <p>
-            AI companion platform. 18+ only. Not a substitute for
-            professional mental health support -- if you&apos;re in crisis,
-            contact Tele-MANAS (14416) or emergency services (112).
-          </p>
-          <p className="mt-2">&copy; {new Date().getFullYear()} &mdash; built on open-source models.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
