@@ -1,0 +1,60 @@
+=== Qwen3.5-2B: CPU backend, -t 2 ===
+load_backend: loaded RPC backend from C:\ai-voice\bin\llamacpp-cpu\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\ai-voice\bin\llamacpp-cpu\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| qwen35 2B Q4_K - Medium        |   1.18 GiB |     1.88 B | CPU        |       2 |           pp128 |         49.70 ± 2.51 |
+| qwen35 2B Q4_K - Medium        |   1.18 GiB |     1.88 B | CPU        |       2 |            tg64 |          9.19 ± 0.23 |
+
+build: 69ee2ecc0 (12144)
+=== Qwen3.5-2B: CPU backend, -t 4 ===
+load_backend: loaded RPC backend from C:\ai-voice\bin\llamacpp-cpu\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\ai-voice\bin\llamacpp-cpu\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| qwen35 2B Q4_K - Medium        |   1.18 GiB |     1.88 B | CPU        |       4 |           pp128 |         50.74 ± 1.63 |
+| qwen35 2B Q4_K - Medium        |   1.18 GiB |     1.88 B | CPU        |       4 |            tg64 |          8.86 ± 0.40 |
+
+build: 69ee2ecc0 (12144)
+=== Nemotron Hindi 4B: CPU backend, -t 2 ===
+load_backend: loaded RPC backend from C:\ai-voice\bin\llamacpp-cpu\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\ai-voice\bin\llamacpp-cpu\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| nemotron 4B Q4_K - Medium      |   2.51 GiB |     4.19 B | CPU        |       2 |           pp128 |         23.89 ± 2.51 |
+| nemotron 4B Q4_K - Medium      |   2.51 GiB |     4.19 B | CPU        |       2 |            tg64 |          5.82 ± 0.08 |
+
+build: 69ee2ecc0 (12144)
+=== Nemotron Hindi 4B: CPU backend, -t 4 ===
+load_backend: loaded RPC backend from C:\ai-voice\bin\llamacpp-cpu\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\ai-voice\bin\llamacpp-cpu\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| nemotron 4B Q4_K - Medium      |   2.51 GiB |     4.19 B | CPU        |       4 |           pp128 |         27.59 ± 1.04 |
+| nemotron 4B Q4_K - Medium      |   2.51 GiB |     4.19 B | CPU        |       4 |            tg64 |          6.10 ± 0.06 |
+
+build: 69ee2ecc0 (12144)
+=== Qwen3.5-2B: Vulkan backend, full offload ===
+load_backend: loaded RPC backend from C:\ai-voice\bin\llamacpp-vulkan\ggml-rpc.dll
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) UHD Graphics (Intel Corporation) | uma: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 32 | shared memory: 32768 | int dot: 0 | matrix cores: none
+load_backend: loaded Vulkan backend from C:\ai-voice\bin\llamacpp-vulkan\ggml-vulkan.dll
+load_backend: loaded CPU backend from C:\ai-voice\bin\llamacpp-vulkan\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | ngl | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --------------: | -------------------: |
+| qwen35 2B Q4_K - Medium        |   1.18 GiB |     1.88 B | Vulkan     |  99 |       4 |           pp128 |         23.57 ± 0.40 |
+| qwen35 2B Q4_K - Medium        |   1.18 GiB |     1.88 B | Vulkan     |  99 |       4 |            tg64 |          5.99 ± 0.08 |
+
+build: 69ee2ecc0 (12144)
+=== Nemotron Hindi 4B: Vulkan backend, full offload ===
+load_backend: loaded RPC backend from C:\ai-voice\bin\llamacpp-vulkan\ggml-rpc.dll
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) UHD Graphics (Intel Corporation) | uma: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 32 | shared memory: 32768 | int dot: 0 | matrix cores: none
+load_backend: loaded Vulkan backend from C:\ai-voice\bin\llamacpp-vulkan\ggml-vulkan.dll
+load_backend: loaded CPU backend from C:\ai-voice\bin\llamacpp-vulkan\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | ngl | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --------------: | -------------------: |
+| nemotron 4B Q4_K - Medium      |   2.51 GiB |     4.19 B | Vulkan     |  99 |       4 |           pp128 |         14.58 ± 0.07 |
+| nemotron 4B Q4_K - Medium      |   2.51 GiB |     4.19 B | Vulkan     |  99 |       4 |            tg64 |          3.76 ± 0.01 |
+
+build: 69ee2ecc0 (12144)

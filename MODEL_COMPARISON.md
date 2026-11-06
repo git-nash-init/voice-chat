@@ -22,16 +22,25 @@ A model that wins on speed can still fail Stage 2 outright on quality.
 
 **Rejected:** Piper priyamvada (CC BY-NC-SA dataset), Piper rohan (male voice; license PDF unread), XTTS-v2 and MMS-TTS (non-commercial), OpenAudio S1-mini and Voxtral (non-commercial).
 
-## LLM bake-off set (≤4B, CPU)
+## LLM bake-off: Stage 3 measured results `[V]`
 
-| Model | License | Quantized size | Evidence | Thinking mode |
-|---|---|---|---|---|
-| Qwen3.5-2B | Apache 2.0 | Q4 ~1.28 GB | Best small-model score on an Indic code-mixing benchmark (table had anomalies, treat cautiously) `[R]` | Off by default |
-| Nemotron Mini Hindi 4B | NVIDIA Open Model License | Community GGUF, size to confirm | Top-scoring ≤4B model on MT-Bench-Hi (6.01) `[R]` | Not documented |
-| Gemma 4 E2B (reserve) | Apache 2.0 | ~3.1 GB | RomCoM 43.0 under code-mixing `[R]` | Opt-in, must disable |
-| Llama 3.2 3B (baseline only, not planned to ship) | Llama 3.2 Community License, gated, 700M MAU clause | ~2.0 GB | MT-Bench-Hi 5.14 `[R]` | None documented |
+Measured 2026-11-06 on this machine via `llama-bench` (llama.cpp b12144). Full data in
+`benchmarks/results/STAGE3_LLM_SUMMARY.md` and `llm_bench_raw.txt`. Gate: tok/s ≥ 8.
 
-No Hindi-conversation leaderboard was found for these specific small models; all quality figures above are third-party or self-reported and will be re-checked against the Stage 3/Stage 6 bake-off, including a blind native-speaker read of transcripts.
+| Model | License | Quantized size | tg64 CPU (t/s) | tg64 Vulkan (t/s) | Verdict |
+|---|---|---|---|---|---|
+| **Qwen3.5-2B** | Apache 2.0 | 1.22 GB | **8.86-9.19** | 5.99 | **Clears the gate on CPU.** Vulkan is slower, not faster, on this Intel UHD (no matrix cores). |
+| Nemotron Mini Hindi 4B | NVIDIA Open Model License (community GGUF conversion) | 2.51 GB | 5.82-6.10 | 3.76 | **Fails the gate on every configuration tried**, despite the better Hindi benchmark score that shortlisted it. Set aside, not rejected outright. |
+| Gemma 4 E2B (reserve) | Apache 2.0 | ~3.1 GB | not tested | — | Untested — only brought in if Qwen's Hindi conversation quality fails Stage 4/6 review |
+| Llama 3.2 3B (baseline only, not planned to ship) | Llama 3.2 Community License, gated, 700M MAU clause | ~2.0 GB | not tested | — | Untested, deprioritized per licensing friction |
+
+**Key finding: offloading to the Intel UHD iGPU via Vulkan made both tested models slower, not
+faster** (`llama-bench` reports this device has `matrix cores: none`). Production config on
+hardware like this should use `-ngl 0` (CPU only) — do not assume a GPU helps without measuring.
+
+Thinking mode and first-token latency under a cached prompt prefix are still open — see
+STAGE3_LLM_SUMMARY.md. No Hindi-conversation *quality* judgment has been made yet; that is
+Stage 4 (text layer) and Stage 6 (live review), not a speed benchmark.
 
 ## STT and VAD
 

@@ -41,3 +41,19 @@ already the least attractive candidate (heaviest install, reported retired, unre
 reference-voice licensing). None of this is a quality judgment — the native-speaker listening
 test (benchmarks/listening_test.html) is still required before any candidate is approved, per
 gates.yaml. [V]
+
+## D-012, 2026-11-06: Use huggingface_hub's downloader, never raw curl, for large HF files
+Three incidents in one session: Chatterbox's model download stalled 22 min then failed;
+two curl downloads of a 1.2 GB Qwen GGUF were silently truncated (once with a TLS error at
+~81%, once earlier with no error at a much smaller size). Switching to
+`huggingface_hub.hf_hub_download` fixed both LLM downloads immediately with exact expected
+byte counts. Any file over ~500 MB from Hugging Face should use that library, not curl,
+on this network. [V]
+
+## D-013, 2026-11-06: Qwen3.5-2B is the sole LLM candidate; Vulkan hurts on this iGPU
+Measured via llama-bench: Qwen3.5-2B hits 8.86-9.19 tok/s on CPU, clearing the gate's 8 tok/s
+minimum; Nemotron Hindi 4B tops out at 6.10 tok/s on CPU, failing the gate despite its better
+Hindi benchmark score. Vulkan (Intel UHD, reported "matrix cores: none") made both models
+roughly half to a third as fast as CPU-only -- do not offload to this iGPU in production.
+Nemotron is set aside, not rejected outright, in case Qwen's Hindi quality fails later review
+or GPU hosting becomes available. [V]
