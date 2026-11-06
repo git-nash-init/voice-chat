@@ -68,3 +68,32 @@ conversion was deliberately not built (only `₹`/`%` expansion); a half-correct
 implementation would be worse than relying on espeak-ng's own digit pronunciation. Also
 corrected TESTING_STRATEGY.md, which had bundled Stage 8's crisis-detection routing into
 the Stage 4 bullet, contradicting DEVELOPMENT_ROADMAP.md. [V]
+
+## D-015, 2026-11-06: STT is the dominant combined-load bottleneck, not TTS or the LLM
+Stage 5's combined run (STT+LLM+TTS together, `llama-server` live) measured
+`end_to_end_first_audio` at 5.85-83.30s per sample against a 3.5s/5.0s gate -- failing on
+every sample. faster-whisper `small` STT took 4-81s per utterance and accounts for
+essentially all of that; LLM first-token (0.38-1.50s) and TTS synthesis were comparatively
+fast. Secondary findings: TTS RTF-with-LLM-running failed the 0.7 gate on the shortest
+utterance (0.914) though it passed standalone in Stage 2, and LLM tok/s dropped to 5.57
+(failing the 8 tok/s gate) on the longest reply under contention, versus ~9 tok/s
+standalone in Stage 3. Any Stage 7 hosting decision needs real STT throughput headroom
+(most likely GPU acceleration specifically for STT), independent of whatever TTS/LLM end
+up needing. [V]
+
+## D-016, 2026-11-06: `/no_think` does not disable Qwen3.5 thinking on this llama-server build; `chat_template_kwargs.enable_thinking=false` does
+Appending `/no_think` to the prompt (the documented Qwen convention) had no effect in a
+manual test against this `llama-server` instance -- the model still emitted a full
+`reasoning_content` block and spent its entire token budget on it, returning empty
+`content`. Passing `"chat_template_kwargs": {"enable_thinking": false}` in the request
+body works. Confirmed by direct `curl` test before fixing `combined_offline_bench.py`,
+per the plan's explicit flag to verify thinking-mode-off rather than assume it. [V]
+
+## D-017, 2026-11-06: 15-minute soak test passes on memory, leaves hard-fault check unverified
+88 cycles of LLM+TTS load over 15 minutes: system free RAM stayed 774-1585 MB (gate:
+>=500 MB, pass), no OOM, and neither `llama-server`'s RSS (plateaued ~2.4 GB after the
+first few cycles) nor the Python process's RSS (+35 MB over 88 cycles) grew unbounded.
+Sustained hard page faults were not measured -- `psutil` doesn't cheaply expose that
+counter on Windows -- so that part of the gate is left explicitly unverified rather than
+assumed passing. A longer soak (hours) is still needed before treating this as settled
+for a production decision. [V]

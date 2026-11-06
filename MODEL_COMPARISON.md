@@ -42,6 +42,23 @@ Thinking mode and first-token latency under a cached prompt prefix are still ope
 STAGE3_LLM_SUMMARY.md. No Hindi-conversation *quality* judgment has been made yet; that is
 Stage 4 (text layer) and Stage 6 (live review), not a speed benchmark.
 
+## Combined-load results: Stage 5 measured `[V]`
+
+Measured 2026-11-06 with faster-whisper (STT), `llama-server`/Qwen3.5-2B (LLM) and
+Supertonic 3 (TTS) all running together, not in isolation. Full data in
+`benchmarks/results/STAGE5_NOTES.md` and `combined_offline_*.jsonl`.
+
+**`end_to_end.first_audio` fails its 3.5s p50 / 5.0s p95 gate on every sample tested**
+(range 5.85-83.30s), and the cause is clear: STT (faster-whisper `small`) takes 4-81s
+per utterance under combined load, dwarfing LLM (0.38-1.50s first token) and TTS
+synthesis. This is the clearest gate failure found in any stage so far, and it is STT's,
+not the chosen LLM's or TTS's.
+
+Two smaller contention effects: TTS RTF-with-LLM-running failed the 0.7 gate on the
+shortest utterance tested (0.914, vs. 0.44/0.61 standalone in Stage 2) though it passed
+on 4 of 5 samples; LLM tok/s dropped to 5.57 (failing the 8 tok/s gate) on the longest
+reply, vs. ~9 tok/s standalone in Stage 3, on 4 of 5 samples otherwise holding.
+
 ## STT and VAD
 
 | Component | Choice | License | Evidence |
