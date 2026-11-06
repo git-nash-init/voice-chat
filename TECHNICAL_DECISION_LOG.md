@@ -97,3 +97,21 @@ Sustained hard page faults were not measured -- `psutil` doesn't cheaply expose 
 counter on Windows -- so that part of the gate is left explicitly unverified rather than
 assumed passing. A longer soak (hours) is still needed before treating this as settled
 for a production decision. [V]
+
+## D-018, 2026-11-06: Pipecat + SmallWebRTC confirmed working on Windows, closing D-003's open risk
+`pipecat-ai[webrtc,whisper,silero] 1.15.0` imports, constructs, and serves cleanly on
+Windows -- full pipeline (WhisperSTTService/faster-whisper, OpenAILLMService pointed at
+our local llama-server, a custom TTSService wrapping Supertonic 3, SileroVADAnalyzer)
+wired together without errors, server reachable, Pipecat's built-in browser test UI
+("Prebuilt") served correctly. Found and fixed 3 real bugs along the way: Windows
+console cp1252 can't print Pipecat's startup banner (fix: `PYTHONUTF8=1`); the CLI
+transport flag is `webrtc` not `smallwebrtc`, and this installed version's real API
+(`PipelineTask`/`PipelineRunner`, `llm_response_universal` import path) differs from
+what Context7's docs showed (confirmed via direct `inspect.signature` on the installed
+package rather than trusting docs); two pip packages (`python-multipart`,
+`pipecat-ai-prebuilt`) are needed but not pulled in by the `webrtc` extra. Real barge-in
+(human speech, live interruption) was NOT verified -- the automated browser pane used to
+open the test UI blocks microphone access by design, confirmed via its own
+`mediaStateUpdated` event log -- so that remains a pending manual test for the project
+owner, consistent with TESTING_STRATEGY.md's own plan to split this into an automatable
+WAV-replay check and a live manual one. [V]
