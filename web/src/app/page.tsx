@@ -7,7 +7,7 @@ import Link from "next/link";
 import { AssetPlaceholder } from "@/components/AssetPlaceholder";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { CHARACTER_TEASERS } from "@/lib/characters";
+import { CHARACTERS } from "@/lib/characters";
 
 const FEATURES = [
   {
@@ -119,10 +119,11 @@ export default async function Home() {
               </p>
             </div>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {CHARACTER_TEASERS.map((c) => (
-                <div
+              {CHARACTERS.map((c) => (
+                <Link
                   key={c.slug}
-                  className="group overflow-hidden rounded-xl border border-gold/10"
+                  href={`/characters/${c.slug}`}
+                  className="group overflow-hidden rounded-xl border border-gold/10 transition hover:border-gold/30"
                 >
                   <AssetPlaceholder
                     src={`/assets/characters/${c.slug}/portrait.webp`}
@@ -139,12 +140,12 @@ export default async function Home() {
                     </p>
                     <p className="text-sm text-gold-soft">{c.tagline}</p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
             <p className="mt-6 text-xs text-gold-soft/70">
-              Character profiles and full discovery coming next -- this build
-              is the landing page only.
+              Only Saanvi has a working voice demo right now -- the others are
+              previews.
             </p>
           </div>
         </section>

@@ -20,6 +20,8 @@ import { useEffect, useState } from "react";
 const BOT_SERVER_URL =
   process.env.NEXT_PUBLIC_VOICE_BOT_URL ?? "http://localhost:7860";
 
+type TurnState = "idle" | "user" | "thinking" | "bot";
+
 function formatDuration(totalSeconds: number) {
   const m = Math.floor(totalSeconds / 60)
     .toString()
@@ -45,11 +47,25 @@ function useCallDuration(active: boolean) {
   return seconds;
 }
 
+function ThinkingDots() {
+  return (
+    <span className="inline-flex gap-1 align-middle">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="h-1.5 w-1.5 animate-bounce rounded-full bg-gold-soft"
+          style={{ animationDelay: `${i * 0.15}s` }}
+        />
+      ))}
+    </span>
+  );
+}
+
 function CallScreen({
-  botSpeaking,
+  turnState,
   errorMessage,
 }: {
-  botSpeaking: boolean;
+  turnState: TurnState;
   errorMessage: string | null;
 }) {
   const client = usePipecatClient();
@@ -57,8 +73,9 @@ function CallScreen({
   const { isMicEnabled, enableMic } = usePipecatClientMicControl();
 
   const connected = transportState === "ready" || transportState === "connected";
-  const connecting =
+  const ringing =
     transportState === "connecting" || transportState === "authenticating";
+  const botSpeaking = turnState === "bot";
   const duration = useCallDuration(connected);
 
   const handleConnect = async () => {
@@ -70,6 +87,16 @@ function CallScreen({
     await client?.disconnect();
   };
 
+  const statusLine = connected
+    ? turnState === "bot"
+      ? "Speaking..."
+      : turnState === "thinking"
+        ? "Thinking"
+        : "Listening..."
+    : ringing
+      ? "Calling..."
+      : "Sweet, caring, calm";
+
   return (
     <main className="flex min-h-screen flex-col bg-ember-900 text-paper">
       <div className="flex items-center justify-between px-6 py-4">
@@ -80,7 +107,7 @@ function CallScreen({
           className={`rounded-full px-3 py-1 text-xs font-medium ${
             connected
               ? "bg-green-900/40 text-green-300"
-              : connecting
+              : ringing
                 ? "bg-amber-900/40 text-amber-300"
                 : transportState === "error"
                   ? "bg-red-900/40 text-red-300"
@@ -89,8 +116,8 @@ function CallScreen({
         >
           {connected
             ? "Connected"
-            : connecting
-              ? "Connecting..."
+            : ringing
+              ? "Ringing..."
               : transportState === "error"
                 ? "Connection error"
                 : "Not connected"}
@@ -98,20 +125,32 @@ function CallScreen({
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-        <div
-          className={`jaali-bg flex h-40 w-40 items-center justify-center rounded-full border-2 transition-shadow ${
-            botSpeaking ? "border-accent shadow-[0_0_40px_rgba(217,123,63,0.5)]" : "border-gold/20"
-          }`}
-        >
-          <span className="font-display text-3xl">S</span>
+        <div className="relative flex h-40 w-40 items-center justify-center">
+          {ringing && (
+            <>
+              <span className="absolute inset-0 animate-ping rounded-full bg-accent/30" />
+              <span
+                className="absolute inset-0 animate-ping rounded-full bg-accent/20"
+                style={{ animationDelay: "0.3s" }}
+              />
+            </>
+          )}
+          <div
+            className={`jaali-bg relative flex h-40 w-40 items-center justify-center rounded-full border-2 transition-shadow ${
+              botSpeaking
+                ? "border-accent shadow-[0_0_40px_rgba(217,123,63,0.5)]"
+                : ringing
+                  ? "border-accent/60"
+                  : "border-gold/20"
+            }`}
+          >
+            <span className="font-display text-3xl">S</span>
+          </div>
         </div>
         <h1 className="mt-6 font-display text-2xl">Saanvi</h1>
-        <p className="mt-1 text-sm text-gold-soft">
-          {connected
-            ? botSpeaking
-              ? "Speaking..."
-              : "Listening..."
-            : "Sweet, caring, calm"}
+        <p className="mt-1 flex min-h-5 items-center justify-center gap-2 text-sm text-gold-soft">
+          {statusLine}
+          {turnState === "thinking" && <ThinkingDots />}
         </p>
 
         {connected && (
@@ -125,7 +164,7 @@ function CallScreen({
         )}
 
         <div className="mt-10 flex items-center gap-4">
-          {!connected && !connecting && (
+          {!connected && !ringing && (
             <button
               type="button"
               onClick={handleConnect}
@@ -134,13 +173,13 @@ function CallScreen({
               Start call
             </button>
           )}
-          {connecting && (
+          {ringing && (
             <button
               type="button"
               disabled
               className="rounded-full bg-ember-700 px-8 py-3 font-medium text-gold-soft"
             >
-              Connecting...
+              Calling Saanvi...
             </button>
           )}
           {connected && (
@@ -171,9 +210,8 @@ function CallScreen({
           saved by this page.
         </p>
         <p className="mt-1">
-          Known issue: STT transcription can be slow and imperfect on this hardware
-          (measured, see STAGE5_NOTES.md in the repo) -- speak clearly and give it a
-          few seconds.
+          &quot;Thinking&quot; can take a while on this hardware (measured, see
+          STAGE5_NOTES.md in the repo) -- it hasn&apos;t frozen, it&apos;s just slow.
         </p>
       </div>
 
@@ -183,7 +221,7 @@ function CallScreen({
 }
 
 export default function CallPage() {
-  const [botSpeaking, setBotSpeaking] = useState(false);
+  const [turnState, setTurnState] = useState<TurnState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   // WebRTC APIs don't exist during server-side rendering -- constructing the
   // transport/client must be deferred to a browser-only effect, not done inline
@@ -197,8 +235,10 @@ export default function CallPage() {
       enableMic: true,
       enableCam: false,
       callbacks: {
-        onBotStartedSpeaking: () => setBotSpeaking(true),
-        onBotStoppedSpeaking: () => setBotSpeaking(false),
+        onUserStartedSpeaking: () => setTurnState("user"),
+        onUserStoppedSpeaking: () => setTurnState("thinking"),
+        onBotStartedSpeaking: () => setTurnState("bot"),
+        onBotStoppedSpeaking: () => setTurnState("idle"),
         onError: (message) => {
           const text =
             typeof message === "string"
@@ -208,7 +248,7 @@ export default function CallPage() {
             text || "Connection error -- is the voice server running?"
           );
         },
-        onDisconnected: () => setBotSpeaking(false),
+        onDisconnected: () => setTurnState("idle"),
       },
     });
     // WebRTC objects can only be constructed in the browser (see the comment on
@@ -231,7 +271,7 @@ export default function CallPage() {
 
   return (
     <PipecatClientProvider client={client}>
-      <CallScreen botSpeaking={botSpeaking} errorMessage={errorMessage} />
+      <CallScreen turnState={turnState} errorMessage={errorMessage} />
     </PipecatClientProvider>
   );
 }

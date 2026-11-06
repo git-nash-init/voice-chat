@@ -100,6 +100,13 @@ async def run_bot(transport, runner_args: RunnerArguments) -> None:
     @transport.event_handler("on_client_connected")
     async def on_client_connected(transport, client):
         logger.info("Client connected -- queuing greeting")
+        # Qwen3.5's chat template raises a Jinja exception ("No user query found
+        # in messages") if asked to generate with only a system message in
+        # context -- it requires at least one user-role turn to exist first.
+        # Without this, every call crashed on connect, before any audio played.
+        context.add_message(
+            {"role": "user", "content": "(the call just connected, say hello)"}
+        )
         await task.queue_frames([LLMRunFrame()])
 
     @transport.event_handler("on_client_disconnected")

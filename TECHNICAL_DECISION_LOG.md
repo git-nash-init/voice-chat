@@ -116,6 +116,21 @@ open the test UI blocks microphone access by design, confirmed via its own
 owner, consistent with TESTING_STRATEGY.md's own plan to split this into an automatable
 WAV-replay check and a live manual one. [V]
 
+## D-020, 2026-11-07: Fixed a crash-on-connect bug; Qwen3.5's chat template requires a user turn to exist
+The owner's live test (in their own browser, past the mic-access sandbox limit this
+session can't cross) got a real connection and a running call-duration timer -- the
+WebRTC/VAD/UI stack genuinely works end to end -- but every turn failed with
+`Jinja Exception: No user query found in messages`. Root cause: `on_client_connected`
+queued an `LLMRunFrame()` to trigger the bot's opening greeting with only a system
+message in context, no user turn. Qwen3.5's chat template explicitly raises rather than
+degrading gracefully when asked to generate with zero user-role messages present.
+Fixed in `stage6_voice_spike/bot.py` by adding a short kickoff user message
+("the call just connected, say hello") to context before queuing the greeting frame.
+Also added turn-state UI (ringing animation before connect, a "Thinking" state between
+the user finishing speaking and the bot replying) to `web/src/app/call/page.tsx`, since
+Stage 5's measured STT/LLM/TTS latency (4-83s per turn) can otherwise look identical to
+the page being frozen. [V]
+
 ## D-019, 2026-11-07: Live test found and fixed a real LLM bug; GPU variant moved to Colab (research spike, not hosting)
 The owner's live test got no voice reply at all. Root cause, found in `stage6_bot.log`:
 `InputParams.extra` merges straight into the OpenAI SDK's `create(**params)` call, which
