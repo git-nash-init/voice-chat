@@ -11,7 +11,7 @@ Each stage ends with committed, measured results before the next begins. Stage 7
 - [ ] **Stage 7 — Go/no-go.** Present measured results and listening-test scores to the owner; decide target hardware and whether any model needs replacing.
 - [ ] **Stage 8 — Backend core.** PostgreSQL, auth, age gate, crisis-detection routing, consent capture, erasure job, rate limits.
 - [ ] **Stage 9 — Conversation.** Text chat, history, user-controlled memory, 4 characters seeded in the DB, usage limits.
-- [ ] **Stage 10 — Website.** 10 required pages, voice interface, admin dashboard, plans display (no payment integration), asset manifest and placeholders.
+- [ ] **Stage 10 — Website (in progress).** Next.js 16 + Tailwind 4 scaffolded in `web/`; landing page built with real content and the labelled placeholder pattern, typecheck/lint/build all clean. 9 of 10 required pages remain (login, character discovery/profile, voice interface, dashboard, history, account, plans, admin).
 - [ ] **Stage 11 — Deployment preparation.** Docker Compose (untestable on this machine, reviewed not verified), Caddy, TURN, monitoring, backup strategy, counsel review. **Nothing is published without separate, explicit approval.**
 
 ## Why this order

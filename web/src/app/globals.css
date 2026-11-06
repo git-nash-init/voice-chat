@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* "Godhuli" (dusk) visual direction -- see IMAGE_GENERATION_MANIFEST.md.
+   A lamp-lit veranda at dusk, not a machine in space: warm paper by day,
+   ember-dark during calls, modern jaali lattice geometry. */
+:root {
+  --color-paper: #f4ebdd;
+  --color-paper-deep: #e9ddc8;
+  --color-ink: #2a1d16;
+  --color-ember-900: #1c1210;
+  --color-ember-800: #2e1f1a;
+  --color-ember-700: #3d2a21;
+  --color-gold: #d9c7ae;
+  --color-gold-soft: #c9b396;
+  --color-accent: #d97b3f;
+  --color-accent-strong: #c05f2a;
+}
+
+@theme inline {
+  --color-paper: var(--color-paper);
+  --color-paper-deep: var(--color-paper-deep);
+  --color-ink: var(--color-ink);
+  --color-ember-900: var(--color-ember-900);
+  --color-ember-800: var(--color-ember-800);
+  --color-ember-700: var(--color-ember-700);
+  --color-gold: var(--color-gold);
+  --color-gold-soft: var(--color-gold-soft);
+  --color-accent: var(--color-accent);
+  --color-accent-strong: var(--color-accent-strong);
+  --font-display: var(--font-rozha);
+  --font-body: var(--font-anek);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-anek), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Jaali (lattice) background used behind placeholders and a few sections --
+   a repeating geometric pattern standing in for carved-screen window light. */
+.jaali-bg {
+  background-image: radial-gradient(
+      circle at 1px 1px,
+      rgba(217, 199, 174, 0.35) 1px,
+      transparent 0
+    ),
+    linear-gradient(160deg, var(--color-ember-800), var(--color-ember-900));
+  background-size: 18px 18px, 100% 100%;
+}
+
+.jaali-bg-light {
+  background-image: radial-gradient(
+      circle at 1px 1px,
+      rgba(42, 29, 22, 0.12) 1px,
+      transparent 0
+    ),
+    linear-gradient(160deg, var(--color-paper), var(--color-paper-deep));
+  background-size: 18px 18px, 100% 100%;
+}
