@@ -2,14 +2,21 @@
 
 Research date 2026-11-06. Labels: `[V]` verified/measured, `[R]` third-party report, `[E]` estimate. None of these numbers were measured on this machine yet — that is Stages 2-5. Licenses here are summarized; [MODEL_LICENSES.md](MODEL_LICENSES.md) is authoritative.
 
-## Text-to-speech bake-off set
+## Text-to-speech bake-off: Stage 2 measured results `[V]`
 
-| Model | Repository | License | Size | Hindi voice | CPU speed evidence | Risk |
-|---|---|---|---|---|---|---|
-| Supertonic 3 | huggingface.co/Supertone/supertonic-3 | OpenRAIL-M weights, MIT code | 99M | F3-F5 (gender inferred) | RTF 0.13-0.31, English, EPYC 7763 4-core `[R]` | Project archived; Hindi CER 5.34 |
-| Kokoro-82M | huggingface.co/hexgrad/Kokoro-82M | Apache 2.0 | 82M | hf_alpha, hf_beta (female, grade C) | RTF 0.47-0.51, English, same hardware `[R]` | Weak Hindi G2P; known crash on long passages |
-| Chatterbox Multilingual Hindi | huggingface.co/ResembleAI/Chatterbox-Multilingual-hi | MIT, output watermarked | 0.5B | Reference clip or bundled default | RTF 0.95, unnamed 4-thread CPU `[R]` | Repo retired Aug 2026; likely too slow on 2C/4T |
-| Magpie TTS Multilingual v2607 | huggingface.co/nvidia/magpie_tts_multilingual_357m | NVIDIA Open Model License | 364M (Q8 GGUF 332 MB) | 5 named voices, genders and Hindi coverage undocumented | Not stated | Needs NanoCodec vocoder; CPU path unconfirmed |
+Measured 2026-11-06 on this machine (i3-10110U, 2C/4T), standalone (no LLM contending for CPU
+yet — that's Stage 5). Full data in `benchmarks/results/`; summary in `benchmarks/results/STAGE2_SUMMARY.md`.
+
+| Model | License | Size | Hindi voice | RTF p50 / p95 (measured, standalone) | Verdict |
+|---|---|---|---|---|---|
+| **Supertonic 3** | OpenRAIL-M weights, MIT code | 99M, 385 MB on disk | F1-F5; package officially lists `hi` as supported (not inferred) | **0.44 / 0.61** | **Clears the 0.7 gate with margin**, strongest candidate so far |
+| Kokoro-82M | Apache 2.0 | 82M, 310 MB on disk | hf_alpha, hf_beta (female, grade C per upstream VOICES.md) | 0.95 / 1.15 | **Fails the 0.7 gate already, standalone** — will fail worse under combined load |
+| Magpie TTS Multilingual v2607 | NVIDIA Open Model License | 364M (f16 GGUF, 542 MB) | 5 named voices; genders never documented | ~7-10 (implied) | **Disqualified**: via NeMo-Speech.cpp 0.3.0 CPU backend, audio was truncated to a fraction of the input sentence, and even that fraction took ~8.5s to produce |
+| Chatterbox Multilingual Hindi | MIT, output watermarked | 0.5B, ~3 GB | Reference-clip cloning only, no licensed default | not measured | **Incomplete**: install succeeded but model download failed on a Hugging Face infrastructure error after a 22-min stall; not retried given Supertonic already clears the gate and Chatterbox's heavier install and unresolved reference-voice licensing (see MODEL_LICENSES.md) |
+
+Quality (does it sound natural, does it sound female) has **not** been assessed — that needs
+native Hindi listeners and is still pending the owner running `benchmarks/listening_test.html`.
+A model that wins on speed can still fail Stage 2 outright on quality.
 
 **GPU-later candidates** (not testable on this CPU): Svara (Apache 2.0, 3B), VoxCPM2 (Apache 2.0, 2B), Veena (Apache 2.0 + proprietary training data, 3-4B), IndicF5 (MIT, gated, consented cloning only).
 

@@ -31,3 +31,13 @@ Explicit sexual content is the main blocker across payment and app store policie
 
 ## D-010, 2026-11-06: All four characters are adult women
 The research draft proposed two men. The brief specifies female characters, so all four are original women aged 25+.
+
+## D-011, 2026-11-06: Supertonic 3 is the leading Hindi TTS candidate after measurement
+Measured on this machine, standalone: Supertonic 3 RTF p50=0.44, p95=0.61 (clears the 0.7 gate
+with margin); Kokoro RTF p50=0.95, p95=1.15 (fails already, standalone); Magpie via
+NeMo-Speech.cpp produced truncated audio at an implied RTF of ~7-10 (disqualified); Chatterbox's
+model download failed on a Hugging Face infrastructure error and was not retried, given it was
+already the least attractive candidate (heaviest install, reported retired, unresolved
+reference-voice licensing). None of this is a quality judgment — the native-speaker listening
+test (benchmarks/listening_test.html) is still required before any candidate is approved, per
+gates.yaml. [V]

@@ -28,6 +28,8 @@ models/
 # Audio is generated; private test recordings must never be committed
 benchmarks/audio/
 benchmarks/recordings/
+benchmarks/listening_key.json
+benchmarks/listening_results_*.json
 *.wav
 *.mp3
 *.opus

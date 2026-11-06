@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stage 2 Hindi TTS listening test</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.3rem; }
+  .intro { background: #f4f0e8; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .progress { color: #666; font-size: 0.9rem; }
+  audio { width: 100%; margin: 0.5rem 0; }
+  .question { margin-top: 0.8rem; }
+  .question label { display: block; margin: 0.3rem 0; cursor: pointer; }
+  button { font-size: 1rem; padding: 0.5rem 1.2rem; margin-top: 1rem; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .done { background: #e8f4e8; padding: 1rem; border-radius: 8px; }
+  .scale { display: flex; gap: 0.5rem; }
+  .scale label { display: flex; align-items: center; gap: 0.3rem; margin: 0; }
+  textarea { width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+
+<h1>Hindi voice listening test</h1>
+<div class="intro">
+  <p>Thank you for helping test an AI voice companion app. You will hear about 35 short clips of a computer-generated voice speaking Hindi, Hinglish or English. For each clip, answer two quick questions. There are no right answers &mdash; just tell us what you actually hear.</p>
+  <p>This takes about 10-15 minutes. Your name is not collected. Use headphones if you can.</p>
+</div>
+
+<div id="app"></div>
+
+<script>
+async function main() {
+  const manifestRes = await fetch('listening_manifest.json');
+  const manifest = await manifestRes.json();
+  const samples = manifest.samples;
+  const results = [];
+  let idx = 0;
+
+  const app = document.getElementById('app');
+
+  function render() {
+    if (idx >= samples.length) {
+      renderDone();
+      return;
+    }
+    const s = samples[idx];
+    app.innerHTML = `
+      <div class="progress">Clip ${idx + 1} of ${samples.length}</div>
+      <div class="card">
+        <audio controls src="${s.wav_relpath}"></audio>
+        <div class="question">
+          <strong>1. Does this voice sound female, male, or unclear?</strong>
+          <label><input type="radio" name="gender" value="female"> Female</label>
+          <label><input type="radio" name="gender" value="male"> Male</label>
+          <label><input type="radio" name="gender" value="unclear"> Unclear</label>
+        </div>
+        <div class="question">
+          <strong>2. How natural does it sound? (1 = clearly robotic, 5 = sounds human)</strong>
+          <div class="scale">
+            ${[1,2,3,4,5].map(n => `<label><input type="radio" name="naturalness" value="${n}"> ${n}</label>`).join('')}
+          </div>
+        </div>
+        <div class="question">
+          <strong>3. Anything odd? (optional &mdash; mispronunciation, wrong word, weird pause, etc.)</strong>
+          <textarea id="comment" rows="2"></textarea>
+        </div>
+        <button id="next">Next &rarr;</button>
+      </div>
+    `;
+    document.getElementById('next').onclick = () => {
+      const gender = document.querySelector('input[name="gender"]:checked');
+      const naturalness = document.querySelector('input[name="naturalness"]:checked');
+      if (!gender || !naturalness) {
+        alert('Please answer both questions 1 and 2 before continuing.');
+        return;
+      }
+      results.push({
+        id: s.id,
+        sentence_key: s.sentence_key,
+        gender: gender.value,
+        naturalness: Number(naturalness.value),
+        comment: document.getElementById('comment').value.trim(),
+      });
+      idx++;
+      render();
+    };
+  }
+
+  function renderDone() {
+    const payload = JSON.stringify({ results, completed_at: new Date().toISOString() }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    app.innerHTML = `
+      <div class="done">
+        <p><strong>Done &mdash; thank you!</strong></p>
+        <p>Click below to download your results, then send the file back.</p>
+        <a href="${url}" download="listening_results_${Date.now()}.json">
+          <button>Download results</button>
+        </a>
+      </div>
+    `;
+  }
+
+  render();
+}
+
+main().catch(e => {
+  document.getElementById('app').innerHTML =
+    `<p style="color:red">Could not load the test: ${e}. Make sure you opened this page through a local server (not double-clicked from Explorer) &mdash; see the instructions the tester gave you.</p>`;
+});
+</script>
+</body>
+</html>
