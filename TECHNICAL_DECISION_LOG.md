@@ -57,3 +57,14 @@ Hindi benchmark score. Vulkan (Intel UHD, reported "matrix cores: none") made bo
 roughly half to a third as fast as CPU-only -- do not offload to this iGPU in production.
 Nemotron is set aside, not rejected outright, in case Qwen's Hindi quality fails later review
 or GPU hosting becomes available. [V]
+
+## D-014, 2026-11-06: Hindi text layer built test-first; romanized-Hindi/English split is a known-lossy heuristic
+64 unit tests in `tests/text/` written before `server/text/` existed, all passing.
+Script/language classification (`classify_language`) is Unicode-range counting plus a
+~45-word romanized-Hindi list, not a trained language-ID model — it cannot reliably tell
+romanized Hindi from English in Latin-only text. This is logged as the most likely place
+Stage 5/6 testing finds a real routing bug, not glossed over. Numeral-to-words TTS
+conversion was deliberately not built (only `₹`/`%` expansion); a half-correct
+implementation would be worse than relying on espeak-ng's own digit pronunciation. Also
+corrected TESTING_STRATEGY.md, which had bundled Stage 8's crisis-detection routing into
+the Stage 4 bullet, contradicting DEVELOPMENT_ROADMAP.md. [V]

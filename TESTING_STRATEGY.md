@@ -10,9 +10,9 @@
 
 ## Unit and integration tests
 
-- **Hindi text layer and crisis-detection routing (Stage 4):** test-first. Script canonicalization, number/currency normalization, sentence chunking, and deterministic crisis-phrase matching all get unit tests before the feature is considered done.
+- **Hindi text layer (Stage 4):** test-first. Script/language classification, number/currency normalization for TTS, sentence chunking for streaming, and spoken-style enforcement (markdown/emoji stripping) all got unit tests before the feature was considered done — 64 tests, `tests/text/`, all passing. This bullet previously also listed crisis-detection routing at Stage 4, which did not match DEVELOPMENT_ROADMAP.md (crisis routing is Stage 8); corrected here, and crisis-phrase matching moves to the Stage 8 bullet below, test-first the same way.
 - **Barge-in (Stage 6):** golden WAV replay for regression, plus a live manual test of real interruption timing in a browser.
-- **Auth and data isolation (Stage 8):** tests for cross-user access attempts (one user must never read another's conversations, memory, or account data), session revocation, and the erasure job actually removing rows across all tables listed in DATABASE_SCHEMA.md.
+- **Auth, data isolation, and crisis-detection routing (Stage 8):** tests for cross-user access attempts (one user must never read another's conversations, memory, or account data), session revocation, the erasure job actually removing rows across all tables listed in DATABASE_SCHEMA.md, and deterministic (non-LLM) crisis-phrase matching in Hindi/English/Hinglish, built test-first per SECURITY_CHECKLIST.md.
 - **API contract:** standard FastAPI test-client tests for each endpoint in API_DOCUMENTATION.md as it's built.
 
 ## Frontend and browser testing (Stage 10)

@@ -2,10 +2,10 @@
 
 Each stage ends with committed, measured results before the next begins. Stage 7 is a decision point for the project owner, not an automatic continue.
 
-- [x] **Stage 1 — Foundation.** Git repo, license ledger, frozen gates (`benchmarks/gates.yaml`), environment report, and this set of docs. *(in progress now)*
-- [ ] **Stage 2 — TTS bake-off.** License screen first (most likely failure point), then standalone speed and quality tests for Kokoro, Supertonic 3, Chatterbox Hindi, Magpie against the frozen gates.
-- [ ] **Stage 3 — STT and LLM benchmarks.** faster-whisper WER/latency; `llama-bench` for Qwen3.5-2B and Nemotron Hindi 4B at `-ngl 0` and on Vulkan, `-t 2` vs `-t 4`.
-- [ ] **Stage 4 — Hindi text layer.** Script routing, normalization, sentence chunking, LLM output style — built test-first.
+- [x] **Stage 1 — Foundation.** Git repo, license ledger, frozen gates (`benchmarks/gates.yaml`), environment report, and this set of docs.
+- [x] **Stage 2 — TTS bake-off.** License screen first (most likely failure point), then standalone speed and quality tests for Kokoro, Supertonic 3, Chatterbox Hindi, Magpie against the frozen gates.
+- [x] **Stage 3 — STT and LLM benchmarks.** faster-whisper WER/latency; `llama-bench` for Qwen3.5-2B and Nemotron Hindi 4B at `-ngl 0` and on Vulkan, `-t 2` vs `-t 4`.
+- [x] **Stage 4 — Hindi text layer.** Script routing, normalization, sentence chunking, LLM output style — built test-first (`server/text/`, `tests/text/`).
 - [ ] **Stage 5 — Combined offline run.** File-in/file-out through all three engines together, plus a 15-minute soak test for memory stability.
 - [ ] **Stage 6 — Live voice spike.** Pipecat + SmallWebRTC on a bare HTML page, with real barge-in, confirmed on Windows (WSL2 fallback if needed).
 - [ ] **Stage 7 — Go/no-go.** Present measured results and listening-test scores to the owner; decide target hardware and whether any model needs replacing.
