@@ -1,0 +1,48 @@
+# Frozen 2026-11-06, before any measurement. Changing a threshold requires an
+# entry in TECHNICAL_DECISION_LOG.md explaining why, approved by the project owner.
+version: 1
+frozen_on: 2026-11-06
+
+conditions:
+  power: mains
+  all_models_loaded: true
+  fixed_sentences: 80
+  real_recordings: 20
+  report: [p50, p95]
+
+gates:
+  tts_speed:
+    rtf_max_with_llm_running: 0.7   # synthesis seconds / audio seconds
+    first_audio_seconds_max: 1.0
+  tts_quality:
+    listeners_min: 5                # native Hindi speakers, blind test
+    mos_hindi_min: 3.5
+    mos_hinglish_min: 3.5
+    heard_as_female_min: 0.90
+  stt:
+    wer_hindi_max: 0.25
+    wer_hinglish_max: 0.30
+    final_transcript_seconds_max: 1.5
+  llm:
+    first_token_seconds_max: 1.5
+    tokens_per_second_min: 8
+    acceptable_hindi_min: 0.80
+  end_to_end:
+    first_audio_p50_seconds_max: 3.5
+    first_audio_p95_seconds_max: 5.0
+    barge_in_ms_max: 300
+  soak:
+    minutes: 15
+    out_of_memory_allowed: false
+    free_ram_mb_min: 500
+    sustained_hard_faults_allowed: false
+  license:
+    commercial_use_documented: true
+    voice_provenance_documented: true
+
+on_all_hindi_tts_failed:
+  action: stop_voice_work_and_ask_owner
+  options:
+    - a few hours of approved GPU testing
+    - an optional paid API
+    - launch Hindi as text with voice labelled preview

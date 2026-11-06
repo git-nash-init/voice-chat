@@ -1,0 +1,40 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+out/
+
+# Models and binaries live on C:\ai-voice, never in git
+models/
+*.gguf
+*.onnx
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Audio is generated; private test recordings must never be committed
+benchmarks/audio/
+benchmarks/recordings/
+*.wav
+*.mp3
+*.opus
+*.flac
+
+# OS and editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
