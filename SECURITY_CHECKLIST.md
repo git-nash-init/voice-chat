@@ -4,22 +4,23 @@ Engineering input, not legal advice. Items marked **counsel** need a lawyer's re
 
 ## Application security
 
-- [ ] Passwords hashed with argon2 (OWASP-minimum parameters or stronger).
-- [ ] Opaque, DB-backed sessions in httpOnly, `SameSite=Lax` cookies — never a JWT holding user data client-side.
-- [ ] `Origin` allowlisting on every WebSocket/WebRTC signaling endpoint, not just REST.
-- [ ] Input validation on every endpoint (Pydantic models, not hand-rolled checks).
-- [ ] Rate limiting on auth endpoints and on voice-session creation, even without Redis (in-process limiter is acceptable for the single-worker MVP; revisit when scaling to multiple workers).
-- [ ] No internal service address, model endpoint, or API key ever reaches browser-visible code, error messages, or responses.
+- [x] Passwords hashed -- not hand-rolled argon2 as originally planned, but Supabase Auth's own (GoTrue) hashing. See D-021.
+- [ ] ~~Opaque, DB-backed sessions... never a JWT holding user data client-side~~ -- **superseded, not met as originally written.** Supabase sessions are JWT-based (short-lived access token + rotating refresh token via `@supabase/ssr`). Mitigated by short expiry + silent refresh (`web/src/proxy.ts`) + Row Level Security enforcing isolation independent of JWT claims, not by the session being opaque. See D-021/D-022 -- this line is being left struck-through rather than silently deleted, so the reversal is visible, not hidden.
+- [ ] `Origin` allowlisting on every WebSocket/WebRTC signaling endpoint, not just REST. (Unchanged -- applies to the voice pipeline's WebRTC signaling, which Supabase Auth doesn't touch.)
+- [ ] Input validation on every endpoint (Pydantic models, not hand-rolled checks) -- N/A for the Supabase-backed Server Actions built so far (validation there is plain TypeScript checks, e.g. the age-at-signup check in `web/src/app/login/actions.ts`); still applies if/when a separate Python backend is built.
+- [ ] Rate limiting on auth endpoints and on voice-session creation -- not yet implemented on the Server Actions built so far.
+- [ ] No internal service address, model endpoint, or API key ever reaches browser-visible code, error messages, or responses. The Supabase service-role key specifically: never fetchable via MCP (confirmed), must be pasted into `web/.env.local` by hand, read only in `web/src/lib/supabase/admin.ts` (server-only, never imported from a Client Component).
 - [ ] Dependency and container scanning before any deployment (tooling choice deferred to Stage 11).
+- [x] Row Level Security on every Supabase table, default-deny, verified via `get_advisors` (security: clean; performance: clean aside from expected empty-table "unused index" noise). See D-022.
 
 ## Data protection and privacy
 
-- [ ] Itemized, specific consent at signup covering: account data, conversation storage, and memory. Withdrawal must be as easy as giving consent.
-- [ ] Age gate beyond self-declaration; re-check on minor-signal detection, not just at signup. **Counsel**: adequacy of the chosen method.
+- [ ] Itemized, specific consent at signup covering: account data, conversation storage, and memory. Withdrawal must be as easy as giving consent. **Not met yet**: sign-up currently captures one combined, versioned consent checkbox (`profiles.consent_version`), not itemized per category.
+- [ ] Age gate beyond self-declaration; re-check on minor-signal detection, not just at signup. **Not met yet**: DOB is self-declared at signup (`web/src/app/login/actions.ts` rejects under-18 app-side before calling Supabase's `signUp()`), not verified against an ID. **Counsel**: adequacy of the chosen method.
 - [ ] No audio stored by default. If audio storage is ever added for debugging, it must be opt-in, time-limited, and disclosed.
-- [ ] Full erasure on request: soft-delete immediately (login blocked), hard-delete across all tables in DATABASE_SCHEMA.md within a defined window, and remove from backup rotation on a defined schedule — the window and schedule to be set at Stage 8 and documented here.
+- [ ] Full erasure on request: soft-delete immediately (login blocked), hard-delete across all tables in DATABASE_SCHEMA.md within a defined window, and remove from backup rotation on a defined schedule. **Window set: 30 days** (owner decision, D-025). **Partially implemented**: soft-delete + immediate forced sign-out works (`web/src/app/account/actions.ts`); the scheduled hard-delete purge job itself (pg_cron / Edge Function) is **not yet built**.
 - [ ] Breach notification process: report to the Data Protection Board and affected users without delay; no materiality threshold under DPDP.
-- [ ] Data export (portability) available on request.
+- [x] Data export (portability) available on request -- `web/src/app/account/actions.ts`'s `exportDataAction`, bundles profile + conversations + messages + memories as a downloaded JSON file.
 
 ## Content and conduct safety
 

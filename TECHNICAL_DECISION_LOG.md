@@ -147,3 +147,75 @@ non-tensor-core iGPU; a Cloudflare quick tunnel for public access, no signup). T
 one-off research spike to inform Stage 7, explicitly not a hosting decision -- Colab's
 free tier has no availability guarantee and a ~90-minute idle timeout. The notebook was
 written and syntax-validated but not executed; no Colab tool exists here to run it. [V]
+
+## D-021, 2026-11-08: Supabase Auth replaces the planned FastAPI-native auth (owner decision, explicit)
+TECHNICAL_ARCHITECTURE.md's Auth section previously chose "FastAPI-native: argon2
+password hashing, opaque server-side sessions... No third-party auth service, to keep
+the whole stack self-hostable." The owner explicitly asked for Supabase (database +
+auth), connected a Supabase project via MCP, and asked specifically for full read/write
+access rather than the read-only default the Supabase docs' own `claude mcp add`
+example produces -- this itself is now a standing preference (see this session's
+memory file). Supabase Auth (`auth.users` + GoTrue) is adopted instead of a
+reimplemented `users`/`sessions` table. GoTrue is itself open-source/self-hostable, so
+this doesn't abandon the self-hostability principle, just the "we hand-build it"
+framing -- but it does reverse a logged decision, which is why this gets its own entry
+rather than a silent edit.
+**Trade-off, stated plainly, not hidden:** Supabase sessions are JWT-based (short-lived
+access token + rotating refresh token via `@supabase/ssr` cookies), which contradicts
+`SECURITY_CHECKLIST.md`'s "opaque, DB-backed session... never a JWT holding user data
+client-side" line. The mitigation: short token expiry with silent refresh (handled by
+`web/src/proxy.ts`, Next 16's renamed `middleware.ts`), refresh-token rotation, and Row
+Level Security (D-022) enforcing per-user isolation independent of what the JWT claims
+-- a real, defensible net-positive, not a hand-wave. `SECURITY_CHECKLIST.md` updated to
+reflect this rather than left checked as if still literally true. [V]
+
+## D-022, 2026-11-08: Row Level Security is the real per-user isolation mechanism now
+`SECURITY_CHECKLIST.md` was written for an API-layer isolation model (every endpoint
+checks the session) and never mentions RLS. Now that Postgres is Supabase-hosted and
+reachable with a publishable key from some client flows, RLS is the real boundary, not
+just an API promise. Default-deny on every table (`profiles`, `conversations`,
+`messages`, `memories`, `usage_events`, `characters`, `plans`, `audit_log`), applied via
+Supabase MCP migrations, verified with `get_advisors` after every change (two real
+findings fixed before moving on: a `SECURITY DEFINER` trigger function callable
+directly via REST RPC by `anon`/`authenticated`, revoked; and RLS policies re-evaluating
+`auth.uid()` per-row instead of once-per-query, rewritten with `(select auth.uid())`
+per Supabase's documented perf fix). Confirmed clean on both security and performance
+advisors (aside from expected "unused index" noise on an empty database). [V]
+
+## D-023, 2026-11-08: Colab MCP ruled out as the public site's compute layer (now in the permanent record)
+Already reached in conversation (`colab-proxy-mcp` in `.mcp.json` bridges to a Colab tab
+open in this session's own browser; the hosted `colaboratory.googleapis.com/mcp` API is
+also account-bound with subscription-tier quotas for one Google account's own runtimes)
+-- logged here so the reasoning survives in the append-only record, not just chat
+history. Neither is a multi-tenant API a deployed Next.js backend could call per public
+visitor. The owner's own original brief anticipated this exact possibility ("if
+unsupported, identify the correct alternative architecture, keep the compute layer
+modular"). No change to the existing voice pipeline (`stage6_voice_spike/bot.py`)
+follows from this -- it stays a local dev demo pending a real hosting decision at Stage
+7/11, unchanged and unbudgeted. [V]
+
+## D-024, 2026-11-08: Generic Python-execution/job-management feature confirmed out of scope
+The owner's original brief described a `NEXT.JS BACKEND -> COMPUTE -> GOOGLE COLAB ->
+RESULT` flow with execution progress streaming, which reads as a generic "run arbitrary
+Python with live progress" feature distinct from the voice pipeline. Asked directly
+whether this was about the voice feature or a separate thing the owner wanted; the
+answer was "I don't know, I just want the website working... production grade ready...
+all features working." No separate Python-execution feature is described anywhere in
+PRD.md, API_DOCUMENTATION.md, or DATABASE_SCHEMA.md, and the owner could not articulate
+a concrete use for one beyond the voice feature already covered. **Not built** -- logged
+as a decision so it reads as deliberately scoped out, not an oversight, to whoever reads
+this record next. If a genuine separate use case surfaces later, it needs its own
+scoping from scratch. [V]
+
+## D-025, 2026-11-08: /call requires login; 30-day erasure window (owner decisions, explicit)
+Two explicit choices made when reviewing the Supabase/production-website plan, reversing
+the plan's own first-drafted defaults: `/call` requires an authenticated session rather
+than staying anonymous-capable (every call now ties to a `conversations` row from the
+start, so `/history`/`/dashboard` are populated from real usage, not just a hypothetical
+future state) -- enforced in `web/src/proxy.ts` and re-verified server-side in
+`web/src/app/call/page.tsx`, consistent with every other protected page in this app.
+Erasure window: 30 days from a deletion request to permanent purge including backups,
+implemented so far as soft-delete + immediate forced sign-out
+(`web/src/app/account/actions.ts`); the actual scheduled hard-delete purge job (pg_cron
+or an Edge Function) is **not yet implemented** -- flagged as a follow-up, not silently
+assumed done. [V]

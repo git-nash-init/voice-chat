@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { AuthStatus, AuthStatusSkeleton } from "./AuthStatus";
 
 export function SiteHeader() {
   return (
@@ -19,18 +21,9 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="rounded-full px-4 py-2 text-sm font-medium text-ink/70 transition hover:text-ink"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/login?mode=register"
-            className="rounded-full bg-ember-900 px-5 py-2 text-sm font-medium text-paper transition hover:bg-ember-800"
-          >
-            Get started
-          </Link>
+          <Suspense fallback={<AuthStatusSkeleton />}>
+            <AuthStatus />
+          </Suspense>
         </div>
       </div>
     </header>

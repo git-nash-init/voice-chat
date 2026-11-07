@@ -54,7 +54,35 @@ STT output may arrive in Devanagari, Latin-script Hindi, or mixed Hinglish. This
 
 ## Auth
 
-FastAPI-native: argon2 password hashing, opaque server-side sessions in an httpOnly, `SameSite=Lax` cookie, strict `Origin` allowlisting on both the WebSocket/WebRTC signaling endpoint and the REST API. No third-party auth service, to keep the whole stack self-hostable.
+**Supabase Auth** (`auth.users` + GoTrue), not the originally-planned FastAPI-native
+argon2/opaque-session implementation -- reversed per the owner's explicit request; see
+`TECHNICAL_DECISION_LOG.md` D-021 for the full reasoning. GoTrue is itself
+open-source/self-hostable, so this keeps the spirit of "no mandatory third-party
+service" even though the implementation changed. `@supabase/ssr` wires it into Next.js:
+`web/src/lib/supabase/client.ts` (browser), `server.ts` (Server Components/Actions,
+cookie-backed), `admin.ts` (service-role, server-only, for operations RLS can't express
+-- forced sign-out, admin user listing). `web/src/proxy.ts` (Next.js 16's rename of
+`middleware.ts`) refreshes the session cookie on every request and redirects logged-out
+requests away from protected routes (`/call`, `/dashboard`, `/history`, `/account`,
+`/admin`) -- a UX convenience, not the real authorization boundary. Every protected
+Server Component re-verifies via `supabase.auth.getUser()` (not `getSession()`, per
+Supabase's own guidance against trusting an unverified JWT), and Row Level Security
+(see `DATABASE_SCHEMA.md`) enforces per-user data isolation independently at the
+database layer -- the real boundary, not just an API-layer promise.
+
+**Trade-off, stated plainly:** Supabase sessions are JWT-based (short-lived access
+token + rotating refresh token in cookies), which is a real reversal of the original
+"opaque session, never a JWT" choice. The mitigation -- short token expiry with silent
+refresh, refresh-token rotation, RLS enforcing isolation independent of JWT claims -- is
+a defensible net-positive, not a hand-wave; see D-021/D-022 and the updated
+`SECURITY_CHECKLIST.md`.
+
+Age verification (18+, PRD.md) and consent capture stay entirely app-level --
+Supabase Auth has no native age gate. Sign-up rejects under-18 before `signUp()` is
+even called (`web/src/app/login/actions.ts`); DOB is still self-declared, not verified
+against an ID, and consent is a single versioned checkbox, not itemized per category --
+`SECURITY_CHECKLIST.md`'s stronger requirements on both remain open, not closed by this
+work.
 
 ## Future video avatars (not built now)
 

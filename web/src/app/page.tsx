@@ -1,7 +1,8 @@
-"use cache";
-// Entire page is static content (no per-user data yet), so it's fully
-// cacheable under Next 16's Cache Components model -- resolves the
-// "blocking route" dev advisory.
+// No longer "use cache": SiteHeader reads cookies() (via AuthStatus) to show
+// logged-in state, and that can't happen inside a cached function even behind
+// a Suspense boundary -- Next 16 rejects the whole route at build time if it
+// tries. The static content below is still fast; it's just not
+// edge-cached-as-a-whole-document anymore.
 
 import Link from "next/link";
 import { AssetPlaceholder } from "@/components/AssetPlaceholder";

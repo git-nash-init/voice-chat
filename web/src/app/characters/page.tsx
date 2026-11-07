@@ -1,4 +1,5 @@
-"use cache";
+// Not "use cache": SiteHeader reads cookies() for logged-in state, which
+// can't happen inside a cached function even behind Suspense.
 
 import Link from "next/link";
 import { AssetPlaceholder } from "@/components/AssetPlaceholder";
