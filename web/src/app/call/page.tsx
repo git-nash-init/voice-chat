@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { isDemo } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 import { CallClient } from "./CallClient";
 
@@ -14,5 +15,5 @@ export default async function CallPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/call");
 
-  return <CallClient characterSlug="saanvi" characterName="Saanvi" />;
+  return <CallClient characterSlug="saanvi" characterName="Saanvi" demo={isDemo} />;
 }

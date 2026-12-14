@@ -35,6 +35,30 @@ Supabase dashboard yourself. Everything else works without it.
 For the voice demo specifically, `stage6_voice_spike/bot.py` and `llama-server` need to be
 running separately (see `stage6_voice_spike/STAGE6_NOTES.md`).
 
+## Demo mode
+
+If `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is missing or
+empty, the site runs in demo mode (`src/lib/demo.ts`) -- meant for a public preview
+deployment with no backend keys. Set both and it is off; the real paths are unchanged.
+`NEXT_PUBLIC_` values are read at build time, so rebuild after adding or removing them.
+
+What is faked in demo mode:
+
+- **Sign-in**: every visitor is the same signed-in sample account (`demo@example.com`,
+  "Demo user", treated as admin). `src/proxy.ts` lets every request through, and the
+  login, sign-up and log-out forms succeed without doing anything.
+- **Data**: the three client factories return a small stand-in
+  (`src/lib/supabase/demo-client.ts`) that answers reads from `src/lib/demo-data.ts`
+  -- an invented profile, four past calls with transcripts, memories, usage events,
+  and the admin page's characters, users and audit log.
+- **Writes**: renames, deletes, the admin toggles and account deletion all report
+  success but save nothing, so the page looks the same afterwards.
+- **Calls**: `/call` shows the idle call screen with a notice. It never contacts the
+  voice server or asks for the microphone.
+
+A "Demo data" badge in the site header marks the mode. The stand-in only supports the
+query chains the app uses today -- extend it alongside any new Supabase call.
+
 ## Design tokens
 
 Colors and fonts live in `src/app/globals.css` as Tailwind v4 `@theme` entries, matching

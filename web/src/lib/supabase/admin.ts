@@ -1,5 +1,7 @@
 import { createClient as createSupabaseJsClient } from "@supabase/supabase-js";
+import { isDemo } from "../demo";
 import type { Database } from "./database.types";
+import { createDemoClient } from "./demo-client";
 
 /**
  * Service-role client -- bypasses RLS entirely. Server-only, never import
@@ -13,6 +15,8 @@ import type { Database } from "./database.types";
  * the null case rather than assume this always works.
  */
 export function createAdminClient() {
+  if (isDemo) return createDemoClient();
+
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceRoleKey) return null;
 

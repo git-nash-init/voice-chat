@@ -1,6 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
+import { isDemo } from "../demo";
 import type { Database } from "./database.types";
+import { createDemoClient } from "./demo-client";
 
 /**
  * For Server Components, Server Actions and Route Handlers. Reads the
@@ -10,6 +13,14 @@ import type { Database } from "./database.types";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+
+  // Demo mode: no Supabase project. io() stands in for the network round-trip
+  // a real client makes, so Next keeps treating what follows as request-time
+  // work (the demo data's timestamps are relative to "now").
+  if (isDemo) {
+    await io();
+    return createDemoClient();
+  }
 
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

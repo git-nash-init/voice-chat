@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { isDemo } from "@/lib/demo";
 import { AuthStatus, AuthStatusSkeleton } from "./AuthStatus";
 
 export function SiteHeader() {
@@ -21,6 +22,14 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-3">
+          {isDemo && (
+            <span
+              title="Sample account -- nothing you change here is saved"
+              className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium tracking-wide text-accent-strong uppercase"
+            >
+              Demo data
+            </span>
+          )}
           <Suspense fallback={<AuthStatusSkeleton />}>
             <AuthStatus />
           </Suspense>
