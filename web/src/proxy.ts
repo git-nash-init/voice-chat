@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isDemo } from "@/lib/demo";
 
 // Next.js 16 renamed middleware.ts -> proxy.ts (export `proxy`, not
 // `middleware`); the Supabase logic inside is otherwise unchanged from the
@@ -8,6 +9,9 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED_PREFIXES = ["/call", "/dashboard", "/history", "/account", "/admin"];
 
 export async function proxy(request: NextRequest) {
+  // Demo mode: no Supabase project to ask, and nothing is login-protected.
+  if (isDemo) return NextResponse.next({ request });
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(

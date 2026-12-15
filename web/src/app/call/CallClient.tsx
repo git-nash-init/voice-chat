@@ -66,11 +66,13 @@ function CallScreen({
   turnState,
   errorMessage,
   onConnectClicked,
+  demo = false,
 }: {
   characterName: string;
   turnState: TurnState;
   errorMessage: string | null;
   onConnectClicked: () => void;
+  demo?: boolean;
 }) {
   const client = usePipecatClient();
   const transportState = usePipecatClientTransportState();
@@ -162,12 +164,20 @@ function CallScreen({
           <p className="mt-4 max-w-sm text-sm text-red-300">{errorMessage}</p>
         )}
 
+        {demo && (
+          <p className="mt-6 max-w-sm rounded-xl border border-gold/20 px-4 py-3 text-sm text-gold">
+            Demo: live voice calls need the voice server, which is not part of
+            this hosted demo.
+          </p>
+        )}
+
         <div className="mt-10 flex items-center gap-4">
           {!connected && !ringing && (
             <button
               type="button"
               onClick={onConnectClicked}
-              className="rounded-full bg-accent px-8 py-3 font-medium text-paper transition hover:bg-accent-strong"
+              disabled={demo}
+              className="rounded-full bg-accent px-8 py-3 font-medium text-paper transition hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-accent"
             >
               Start call
             </button>
@@ -202,18 +212,20 @@ function CallScreen({
         </div>
       </div>
 
-      <div className="px-6 pb-8 text-center text-xs text-gold-soft/60">
-        <p>
-          You&apos;re talking to an AI, not a person. This demo runs on this dev
-          machine only -- not a production service.
-        </p>
-        <p className="mt-1">
-          &quot;Thinking&quot; can take a while on this hardware (measured, see
-          STAGE5_NOTES.md in the repo) -- it hasn&apos;t frozen, it&apos;s just slow.
-        </p>
-      </div>
+      {!demo && (
+        <div className="px-6 pb-8 text-center text-xs text-gold-soft/60">
+          <p>
+            You&apos;re talking to an AI, not a person. This demo runs on this dev
+            machine only -- not a production service.
+          </p>
+          <p className="mt-1">
+            &quot;Thinking&quot; can take a while on this hardware (measured, see
+            STAGE5_NOTES.md in the repo) -- it hasn&apos;t frozen, it&apos;s just slow.
+          </p>
+        </div>
+      )}
 
-      <PipecatClientAudio />
+      {!demo && <PipecatClientAudio />}
     </main>
   );
 }
@@ -221,9 +233,11 @@ function CallScreen({
 export function CallClient({
   characterSlug,
   characterName,
+  demo = false,
 }: {
   characterSlug: string;
   characterName: string;
+  demo?: boolean;
 }) {
   const [turnState, setTurnState] = useState<TurnState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -239,6 +253,7 @@ export function CallClient({
   const connectedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (demo) return;
     const pcClient = new PipecatClient({
       transport: new SmallWebRTCTransport(),
       enableMic: true,
@@ -293,7 +308,7 @@ export function CallClient({
     return () => {
       pcClient.disconnect().catch(() => {});
     };
-  }, []);
+  }, [demo]);
 
   const handleConnectClicked = async () => {
     if (!client) return;
@@ -306,6 +321,21 @@ export function CallClient({
     connectedAtRef.current = Date.now();
     await client.connect({ connection_url: `${BOT_SERVER_URL}/api/offer` });
   };
+
+  // Demo mode (web/src/lib/demo.ts): there is no voice server to reach, so no
+  // client is ever constructed and the microphone is never requested. Outside
+  // a PipecatClientProvider the hooks in CallScreen report their idle defaults.
+  if (demo) {
+    return (
+      <CallScreen
+        characterName={characterName}
+        turnState="idle"
+        errorMessage={null}
+        onConnectClicked={() => {}}
+        demo
+      />
+    );
+  }
 
   if (!client) {
     return (
