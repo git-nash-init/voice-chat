@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Rozha_One, Anek_Devanagari } from "next/font/google";
 import "./globals.css";
+import { TimeMachineScroll } from "../components/TimeMachineScroll";
 
 const rozhaOne = Rozha_One({
   variable: "--font-rozha",
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${rozhaOne.variable} ${anekDevanagari.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-paper text-ink">
+        <TimeMachineScroll />
         {children}
       </body>
     </html>
